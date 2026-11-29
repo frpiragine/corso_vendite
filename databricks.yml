@@ -1,0 +1,33 @@
+bundle:
+  name: corso_vendite
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalogo Unity Catalog di destinazione
+    default: workspace
+  schema:
+    description: Schema di destinazione (diverso per ogni target)
+  warehouse_id:
+    description: SQL warehouse usato dai task SQL e dalla dashboard
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: vendite_dev
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: vendite_prod
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE

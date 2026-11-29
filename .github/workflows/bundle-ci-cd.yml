@@ -1,0 +1,67 @@
+# CI/CD del bundle corso_vendite
+#
+#   Pull request verso main  -> validate + deploy su DEV + run del job (smoke test)
+#   Push / merge su main     -> validate + deploy su PROD (con approvazione dell'environment "production")
+#
+# Secrets / variables richiesti nel repository GitHub (Settings > Secrets and variables > Actions):
+#   vars.DATABRICKS_HOST     es. https://dbc-xxxxxxxx-xxxx.cloud.databricks.com
+#   secrets.DATABRICKS_TOKEN token del workspace
+#
+# Free Edition (didattica): token personale (PAT) dell'utente.
+# Produzione: service principal + OAuth M2M, oppure workload identity federation
+#             (DATABRICKS_AUTH_TYPE: github-oidc, permissions id-token: write) senza segreti a lunga durata.
+
+name: bundle-ci-cd
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: bundle-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate (dev)
+        run: databricks bundle validate --target dev
+      - name: Validate (prod)
+        run: databricks bundle validate --target prod
+
+  deploy-dev:
+    if: github.event_name == 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Plan
+        run: databricks bundle plan --target dev
+      - name: Deploy su DEV
+        run: databricks bundle deploy --target dev
+      - name: Smoke test - esecuzione del job
+        run: databricks bundle run kpi_vendite --target dev
+
+  deploy-prod:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production   # configurare "Required reviewers" per l'approvazione manuale
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Plan
+        run: databricks bundle plan --target prod
+      - name: Deploy su PROD
+        run: databricks bundle deploy --target prod

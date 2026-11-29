@@ -1,0 +1,61 @@
+# Job che costruisce le tabelle silver/gold eseguendo file SQL sul SQL warehouse.
+# Grafo: silver_vendite -> (gold_kpi_giornalieri, gold_kpi_prodotti) -> controlli_qualita
+resources:
+  jobs:
+    kpi_vendite:
+      name: kpi_vendite_${bundle.target}
+      description: Costruzione KPI vendite Bakehouse per la dashboard
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Europe/Rome
+        # In target dev (mode: development) lo schedule viene messo in pausa automaticamente.
+        pause_status: UNPAUSED
+
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      tasks:
+        - task_key: silver_vendite
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/01_silver_vendite.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.schema_kpi.name}
+
+        - task_key: gold_kpi_giornalieri
+          depends_on:
+            - task_key: silver_vendite
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/02_gold_kpi_giornalieri.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.schema_kpi.name}
+
+        - task_key: gold_kpi_prodotti
+          depends_on:
+            - task_key: silver_vendite
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/03_gold_kpi_prodotti.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.schema_kpi.name}
+
+        - task_key: controlli_qualita
+          depends_on:
+            - task_key: gold_kpi_giornalieri
+            - task_key: gold_kpi_prodotti
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/04_controlli_qualita.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.schema_kpi.name}

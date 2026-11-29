@@ -1,0 +1,19 @@
+# Dashboard AI/BI gestita come codice.
+# Le query del file .lvdash.json usano nomi NON qualificati (es. FROM kpi_giornalieri):
+# catalogo e schema vengono iniettati per target da dataset_catalog / dataset_schema.
+#
+# Dashboard as code - due flussi utili:
+#   1) importare nel bundle la dashboard costruita a mano nel Lab 2 (nuova risorsa):
+#        databricks bundle generate dashboard \
+#          --existing-path "/Workspace/Users/<email>/Vendite Bakehouse.lvdash.json" --key vendite_lab2
+#   2) modificare nella UI la dashboard deployata e riportare le modifiche nel file locale:
+#        databricks bundle generate dashboard --resource dashboard_vendite --watch --force
+resources:
+  dashboards:
+    dashboard_vendite:
+      display_name: Vendite Bakehouse (${bundle.target})
+      file_path: ../src/vendite.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${resources.schemas.schema_kpi.name}
+      embed_credentials: false

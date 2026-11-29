@@ -1,0 +1,8 @@
+# Schema Unity Catalog gestito dal bundle.
+# ATTENZIONE: "databricks bundle destroy" elimina lo schema e le tabelle che contiene.
+resources:
+  schemas:
+    schema_kpi:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: KPI vendite Bakehouse gestiti dal bundle ${bundle.name} (target ${bundle.target})

@@ -1,0 +1,400 @@
+{
+  "datasets": [
+    {
+      "name": "ds_giornalieri",
+      "displayName": "KPI giornalieri",
+      "queryLines": [
+        "SELECT data, paese, transazioni, pezzi, ricavi, scontrino_medio\n",
+        "FROM kpi_giornalieri"
+      ]
+    },
+    {
+      "name": "ds_prodotti",
+      "displayName": "KPI prodotti",
+      "queryLines": [
+        "SELECT paese, prodotto, pezzi, ricavi, posizione\n",
+        "FROM kpi_prodotti"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "andamento",
+      "displayName": "Andamento vendite",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titolo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Vendite Bakehouse\n",
+                "KPI prodotti dal job `kpi_vendite` e deployati con il bundle `corso_vendite`."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_paese",
+            "queries": [
+              {
+                "name": "f_paese_giornalieri",
+                "query": {
+                  "datasetName": "ds_giornalieri",
+                  "fields": [
+                    {
+                      "name": "paese",
+                      "expression": "`paese`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "f_paese_prodotti",
+                "query": {
+                  "datasetName": "ds_prodotti",
+                  "fields": [
+                    {
+                      "name": "paese",
+                      "expression": "`paese`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "paese",
+                    "displayName": "Paese",
+                    "queryName": "f_paese_giornalieri"
+                  },
+                  {
+                    "fieldName": "paese",
+                    "displayName": "Paese",
+                    "queryName": "f_paese_prodotti"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Paese"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ricavi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_giornalieri",
+                  "fields": [
+                    {
+                      "name": "sum(ricavi)",
+                      "expression": "SUM(`ricavi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(ricavi)",
+                  "displayName": "Ricavi"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ricavi"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_transazioni",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_giornalieri",
+                  "fields": [
+                    {
+                      "name": "sum(transazioni)",
+                      "expression": "SUM(`transazioni`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(transazioni)",
+                  "displayName": "Transazioni"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Transazioni"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pezzi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_giornalieri",
+                  "fields": [
+                    {
+                      "name": "sum(pezzi)",
+                      "expression": "SUM(`pezzi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(pezzi)",
+                  "displayName": "Pezzi venduti"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pezzi venduti"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "trend_ricavi",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_giornalieri",
+                  "fields": [
+                    {
+                      "name": "data",
+                      "expression": "`data`"
+                    },
+                    {
+                      "name": "paese",
+                      "expression": "`paese`"
+                    },
+                    {
+                      "name": "sum(ricavi)",
+                      "expression": "SUM(`ricavi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "data",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Data"
+                },
+                "y": {
+                  "fieldName": "sum(ricavi)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Ricavi"
+                },
+                "color": {
+                  "fieldName": "paese",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Paese"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ricavi giornalieri per paese"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top_prodotti",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_prodotti",
+                  "fields": [
+                    {
+                      "name": "prodotto",
+                      "expression": "`prodotto`"
+                    },
+                    {
+                      "name": "sum(pezzi)",
+                      "expression": "SUM(`pezzi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(pezzi)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Pezzi venduti"
+                },
+                "y": {
+                  "fieldName": "prodotto",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Prodotto"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pezzi venduti per prodotto"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ricavi_paese",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_prodotti",
+                  "fields": [
+                    {
+                      "name": "paese",
+                      "expression": "`paese`"
+                    },
+                    {
+                      "name": "sum(ricavi)",
+                      "expression": "SUM(`ricavi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "paese",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Paese"
+                },
+                "y": {
+                  "fieldName": "sum(ricavi)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Ricavi"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ricavi per paese"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 11,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}
