@@ -17,5 +17,5 @@ WHERE ricavi < 0;
 -- 3. Riconciliazione silver -> gold: i totali devono coincidere
 SELECT assert_true(
          ABS((SELECT SUM(importo) FROM vendite) - (SELECT SUM(ricavi) FROM kpi_giornalieri)) < 1,
-         'Totale ricavi gold non riconciliato con silver'
+         'Totale ricavi gold non riconciliato con silverr'
        );
